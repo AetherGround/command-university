@@ -1,0 +1,128 @@
+# AetherGround Command, university edition: self-hosted, one team.
+#
+#   ./init.sh                 # writes .env with random secrets (once)
+#   docker compose up -d
+#   docker compose logs backend | grep -A1 "setup code"
+#   open http://localhost:8080 and enter the setup code
+#
+# Prebuilt images only. Data lives in the "pgdata" volume and ./backups.
+
+x-logging: &logging
+    driver: json-file
+    options:
+        max-size: "20m"
+        max-file: "5"
+
+x-images:
+    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command}-backend:${AETHER_VERSION:-0.1.0}
+
+services:
+    db:
+        image: timescale/timescaledb:2.32.0-pg17
+        command: ["-c", "shared_preload_libraries=timescaledb"]
+        environment:
+            POSTGRES_USER: aetherground
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./init.sh first}
+            POSTGRES_DB: aetherground
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U aetherground -d aetherground"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+        mem_limit: ${DB_MEMORY:-2g}
+        shm_size: 256m
+        logging: *logging
+
+    # One-shot: apply database migrations, then exit.
+    migrate:
+        image: *backend-image
+        command: ["./migrate"]
+        environment:
+            DATABASE_URL: postgres://aetherground:${POSTGRES_PASSWORD}@db:5432/aetherground
+        depends_on:
+            db:
+                condition: service_healthy
+        restart: "no"
+        logging: *logging
+
+    backend:
+        image: *backend-image
+        # The server alone: no demo data, no demo accounts.
+        command: ["./backend"]
+        environment:
+            DATABASE_URL: postgres://aetherground:${POSTGRES_PASSWORD}@db:5432/aetherground
+            HOST: 0.0.0.0
+            PORT: "8080"
+            JWT_SECRET: ${JWT_SECRET:?run ./init.sh first}
+            TWO_FACTOR_KEY: ${TWO_FACTOR_KEY:?run ./init.sh first}
+            # Empty database: a one-time setup code in the log opens /setup.
+            FIRST_RUN_SETUP: "true"
+            # "Load demo satellite" on an empty fleet: a simulated CubeSat
+            # inside the backend, for trying the app without your own data.
+            DEMO_SATELLITE: ${DEMO_SATELLITE:-true}
+            TRUST_PROXY_HEADERS: "true"
+            ALERT_ALLOW_PRIVATE_URLS: ${ALERT_ALLOW_PRIVATE_URLS:-false}
+            EXTERNAL_FEEDS: ${EXTERNAL_FEEDS:-on}
+            RETENTION_DAYS: ${RETENTION_DAYS:-90}
+            BACKUP_STATUS_DIR: /backups
+            SATNOGS_DB_TOKEN: ${SATNOGS_DB_TOKEN:-}
+            RUST_LOG: ${RUST_LOG:-info}
+        volumes:
+            - ./backups:/backups:ro
+        # Telemetry over UDP from your own ground station, one port per
+        # ground link. Not needed for SatNOGS.
+        ports:
+            - "${TM_UDP_PORTS:-5005-5009}:${TM_UDP_PORTS:-5005-5009}/udp"
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        restart: unless-stopped
+        mem_limit: ${BACKEND_MEMORY:-1g}
+        logging: *logging
+
+    frontend:
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command}-frontend:${AETHER_VERSION:-0.1.0}
+        ports:
+            - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+        depends_on:
+            - backend
+        restart: unless-stopped
+        mem_limit: 128m
+        logging: *logging
+
+    # Daily database backup into ./backups (keeps the last 7), using the
+    # database image's own pg_dump.
+    backup:
+        image: timescale/timescaledb:2.32.0-pg17
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              while true; do
+                f=/backups/aetherground-$$(date -u +%Y%m%dT%H%M%SZ).dump
+                if pg_dump -Fc -f "$$f.part" && mv "$$f.part" "$$f"; then
+                  echo "backup: wrote $$f"
+                else
+                  echo "backup: FAILED" >&2; rm -f "$$f.part"
+                fi
+                ls -1t /backups/aetherground-*.dump 2>/dev/null | tail -n +8 | xargs -r rm -f
+                sleep 86400
+              done
+        environment:
+            PGHOST: db
+            PGUSER: aetherground
+            PGPASSWORD: ${POSTGRES_PASSWORD}
+            PGDATABASE: aetherground
+        volumes:
+            - ./backups:/backups
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        restart: unless-stopped
+        mem_limit: 512m
+        logging: *logging
+
+volumes:
+    pgdata:

@@ -1,0 +1,75 @@
+# AetherGround Command, university edition
+
+Mission control for small-satellite teams: telemetry, alarms, commanding,
+passes and procedures in one web app that you run on your own machine.
+Free for any noncommercial use, such as teaching, research and student
+missions, under the PolyForm Noncommercial License 1.0.0 (see LICENSE.txt).
+
+## Run it
+
+You need Docker with Compose v2, and about 4 GB of free memory.
+
+```sh
+./init.sh               # once: writes .env with random secrets
+docker compose up -d
+docker compose logs backend | grep -A1 "setup code"
+```
+
+Open http://localhost:8080. The first visit goes to a setup page: enter the
+setup code from the log, your team name, and an admin username and password.
+There are no default accounts.
+
+## Try it with the demo satellite
+
+No satellite yet? On the empty Fleet page, click **Load demo satellite**. It
+adds DEMO-3U, a simulated 3U CubeSat that runs inside the app: live
+housekeeping every second (power, attitude, radio, experiment), limits and
+alarms from its mission database, and commands that it executes and
+acknowledges. Try `EXPERIMENT_START` on the Console and watch the payload
+status change. Delete it on the Satellites page when you no longer need it.
+
+## Get your satellite's data
+
+**From SatNOGS** (no ground station needed). Make a free account at
+https://db.satnogs.org, copy your API key into `SATNOGS_DB_TOKEN` in `.env`,
+and run `docker compose up -d` again. In the app, add your satellite
+(Satellites), then on the SatNOGS page enter its NORAD ID. Frames that
+SatNOGS volunteer stations received appear within a few minutes. If your
+satellite sends CCSDS Space Packets inside AX.25, choose "AX.25 carrying a
+Space Packet" and they become telemetry: load your packet definitions (XTCE)
+on the Mission database page to see parameters, limits and alarms.
+
+SatNOGS data is CC BY-SA 4.0: credit the SatNOGS network and the stations
+shown with each frame when you publish it.
+
+**From your own ground station.** Send each received Space Packet or
+transfer frame as a UDP datagram to the port of a ground link (Ground links
+page, ports 5005 to 5009 by default).
+
+## Everyday
+
+| Task | Command |
+|---|---|
+| Stop / start | `docker compose stop` / `docker compose up -d` |
+| Update | set `AETHER_VERSION` in `.env`, then `docker compose pull && docker compose up -d` |
+| Logs | `docker compose logs -f backend` |
+| Backups | daily into `./backups` (last 7 kept); copy them off this machine |
+| Restore a backup | `./restore.sh backups/FILE.dump` (asks first; keeps the old data aside) |
+
+Keep `.env` safe and keep a copy elsewhere: restoring a backup needs
+`POSTGRES_PASSWORD`, and two-factor sign-in needs `TWO_FACTOR_KEY`.
+
+The app listens on this machine only (`HTTP_BIND=127.0.0.1`). To let others
+on your network use it, put an HTTPS reverse proxy in front and set
+`HTTP_BIND=0.0.0.0`.
+
+## Feedback and help
+
+Questions, bugs and ideas: open an issue at
+https://github.com/AetherGround/command-university/issues.
+
+## Licence
+
+PolyForm Noncommercial 1.0.0 (LICENSE.txt). Third-party components keep
+their own licences (THIRD_PARTY_NOTICES.txt). For commercial use, contact
+AetherGround via https://github.com/AetherGround.
