@@ -5,6 +5,12 @@ passes and procedures in one web app that you run on your own machine.
 Free for any noncommercial use, such as teaching, research and student
 missions, under the PolyForm Noncommercial License 1.0.0 (see LICENSE.txt).
 
+![Load the demo satellite, watch live telemetry, send a command](docs/demo.gif)
+
+New here? **[Zero to live telemetry in 5 minutes](QUICKSTART.md)**, or watch
+the [demo video](https://github.com/AetherGround/command-university/releases/download/v0.1.0/command-university-demo.mp4)
+(75 seconds).
+
 ## Run it
 
 You need Docker with Compose v2, and about 4 GB of free memory.
