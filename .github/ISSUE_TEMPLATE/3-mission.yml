@@ -1,0 +1,46 @@
+name: Tell us about your mission
+description: Using it (or thinking about it) for a student mission? We would love to hear about it.
+labels: [mission]
+body:
+  - type: markdown
+    attributes:
+      value: This helps us decide what to build next. Share only what you are happy to make public.
+  - type: input
+    id: team
+    attributes:
+      label: Team and university
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where is your mission?
+      options:
+        - Idea or design
+        - Building and testing (flatsat, simulator)
+        - Waiting for launch
+        - In orbit
+        - Teaching or lab course (no satellite)
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Satellite and ground station
+      description: Size (1U, 3U...), radio and band, protocols (CCSDS, PUS, AX.25, other), your station or SatNOGS.
+  - type: textarea
+    id: works
+    attributes:
+      label: What worked well?
+  - type: textarea
+    id: stopped
+    attributes:
+      label: What stopped you, or almost did?
+    validations:
+      required: true
+  - type: checkboxes
+    id: contact
+    attributes:
+      label: Contact
+      options:
+        - label: You may contact me about a short call or a pilot.

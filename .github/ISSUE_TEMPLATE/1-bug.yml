@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please leave out passwords, setup codes and anything from `.env`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Load the demo satellite
+        2. Open the Console
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: AETHER_VERSION in your .env (or the image tag).
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where does it run?
+      options:
+        - Linux server or PC (x86_64)
+        - Mac with Apple silicon
+        - Windows with Docker Desktop
+        - Raspberry Pi or other ARM board
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `docker compose logs --tail 100 backend` (check it for secrets first).
+      render: text

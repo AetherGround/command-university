@@ -63,10 +63,26 @@ The app listens on this machine only (`HTTP_BIND=127.0.0.1`). To let others
 on your network use it, put an HTTPS reverse proxy in front and set
 `HTTP_BIND=0.0.0.0`.
 
+## What the university edition includes
+
+Everything a university mission control needs: telemetry, alarms and limits,
+commanding with PUS verification, passes, procedures, the archive and data
+export, SatNOGS, and the demo satellite. It is built for one team per
+install, and it talks to your own station or radio over UDP.
+
+Not included (they are part of the commercial edition): several
+organisations on one install, provider support access, and station-network
+links over SLE (gateway-fed frames, CLTU commanding, COP-1). This is fixed
+in the build, not a setting.
+
 ## Feedback and help
 
-Questions, bugs and ideas: open an issue at
-https://github.com/AetherGround/command-university/issues.
+- Questions and ideas: [Discussions](https://github.com/AetherGround/command-university/discussions).
+- Bugs, feature requests, or to tell us about your mission:
+  [open an issue](https://github.com/AetherGround/command-university/issues/new/choose).
+  The app's **Feedback** link (top bar) goes there too.
+
+The app sends nothing about your use back to us; we only learn what you tell us.
 
 ## Licence
 

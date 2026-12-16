@@ -1,0 +1,26 @@
+name: Feature request
+description: Something your mission needs that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      description: The task in your mission, not the solution. "During a 6-minute pass we need to..." helps us most.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Another tool, a script, by hand, or not at all.
+  - type: dropdown
+    id: blocking
+    attributes:
+      label: How much does it matter?
+      options:
+        - It stops us from using AetherGround Command
+        - We would use it much more with this
+        - Nice to have
+    validations:
+      required: true
