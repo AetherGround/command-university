@@ -77,6 +77,12 @@ SDR and a partner university's, say). All of them receive: a frame that two
 stations both pick up is stored once. Commands go through one of them, the
 active uplink; switch it on the Ground links page with **Use for commands**.
 
+Give each link its ground station (the station's position, from the Passes
+page) and the Ground links page shows each station's passes: in contact
+now, the next AOS and LOS, and the last pass predicted against what the
+station actually heard. Set the uplink to **Follow passes** and the station
+in contact takes over by itself; every switch is in the audit log.
+
 ## Everyday
 
 | Task | Command |
