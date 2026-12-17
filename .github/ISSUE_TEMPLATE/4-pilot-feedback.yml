@@ -1,0 +1,121 @@
+name: Pilot feedback (2 weeks)
+description: For pilot teams, after two weeks. About 5 minutes. Honest answers help most, including "it didn't work for us".
+title: "Pilot feedback: [your team]"
+labels: [pilot]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying AetherGround Command. **This form is public**: write only what you are happy to share. For anything private, tell us in your pilot chat group instead. Several people from one team are welcome to reply.
+  - type: input
+    id: team
+    attributes:
+      label: Team or university
+      description: Leave blank if you prefer not to say.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options:
+        - Student
+        - Lecturer or supervisor
+        - Engineer or staff
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where is your mission now?
+      options:
+        - No satellite yet (learning or a course)
+        - Design or build
+        - Flatsat or simulator testing
+        - Satellite in orbit
+    validations:
+      required: true
+  - type: checkboxes
+    id: used_for
+    attributes:
+      label: What did you use AetherGround Command for?
+      options:
+        - label: Only the demo satellite
+        - label: Our own simulator or flatsat
+        - label: Our satellite in orbit (SatNOGS or our own station)
+        - label: Teaching a course or lab
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - Didn't get it running
+        - Running, demo satellite only
+        - Our own packet definitions (XTCE) imported
+        - Telemetry from our own simulator, flatsat or satellite
+        - Commands sent to our own simulator, flatsat or satellite
+    validations:
+      required: true
+  - type: dropdown
+    id: time_to_telemetry
+    attributes:
+      label: How long from download to the first live telemetry?
+      options:
+        - Under 15 minutes
+        - 15 to 60 minutes
+        - 1 to 4 hours
+        - More than 4 hours
+        - We didn't get there
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck, if anywhere?
+      description: Install, setup, SatNOGS, XTCE import, ground station, commanding, anything.
+  - type: textarea
+    id: blocker
+    attributes:
+      label: What stopped you, or almost stopped you, from using it for your mission?
+    validations:
+      required: true
+  - type: textarea
+    id: first_feature
+    attributes:
+      label: Which one feature would you add first?
+    validations:
+      required: true
+  - type: checkboxes
+    id: useful
+    attributes:
+      label: Which parts were most useful? (tick any)
+      options:
+        - label: Live telemetry and alarms
+        - label: Commanding
+        - label: Telemetry archive and plots
+        - label: SatNOGS
+        - label: Mission database (XTCE) import
+        - label: Passes
+        - label: Procedures
+        - label: Demo satellite
+  - type: dropdown
+    id: recommend
+    attributes:
+      label: How likely are you to recommend it to another student satellite team?
+      description: 0 = not at all likely, 10 = extremely likely
+      options: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why that score?
+  - type: dropdown
+    id: quote
+    attributes:
+      label: May we name your team or quote you when we launch publicly?
+      options:
+        - Yes, name and quote
+        - Quote me without my name
+        - No
+    validations:
+      required: true
