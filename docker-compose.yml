@@ -14,7 +14,7 @@ x-logging: &logging
         max-file: "5"
 
 x-images:
-    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.1.0}
+    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.2.0}
 
 services:
     db:
@@ -69,13 +69,22 @@ services:
             RETENTION_DAYS: ${RETENTION_DAYS:-90}
             BACKUP_STATUS_DIR: /backups
             SATNOGS_DB_TOKEN: ${SATNOGS_DB_TOKEN:-}
+            # Ground links may connect out to an SDR or modem on this
+            # machine or your local network (TCP "we connect to the source").
+            TM_STREAM_ALLOW_PRIVATE_HOSTS: "true"
             RUST_LOG: ${RUST_LOG:-info}
         volumes:
             - ./backups:/backups:ro
-        # Telemetry over UDP from your own ground station, one port per
-        # ground link. Not needed for SatNOGS.
+        # Telemetry from your own ground station or SDR, one port per
+        # ground link: UDP datagrams, or a TCP stream your SDR connects to.
+        # Not needed for SatNOGS, or when the app connects out to your SDR.
         ports:
             - "${TM_UDP_PORTS:-5005-5009}:${TM_UDP_PORTS:-5005-5009}/udp"
+            - "${TM_TCP_BIND:-127.0.0.1}:${TM_TCP_PORTS:-5010-5014}:${TM_TCP_PORTS:-5010-5014}/tcp"
+        # "host.docker.internal" reaches an SDR running on this machine
+        # (already set on Docker Desktop; this adds it on Linux).
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -84,7 +93,7 @@ services:
         logging: *logging
 
     frontend:
-        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.1.0}
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.2.0}
         ports:
             - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
         depends_on:

@@ -25,8 +25,11 @@ HTTP_PORT=8080
 # (Settings, API key). Empty: SatNOGS is not polled.
 SATNOGS_DB_TOKEN=
 
-# UDP telemetry ports for your own ground station (first-last).
+# Telemetry ports for your own ground station or SDR (first-last): UDP, and
+# TCP for sources that connect in (this machine only unless
+# TM_TCP_BIND=0.0.0.0).
 TM_UDP_PORTS=5005-5009
+TM_TCP_PORTS=5010-5014
 RETENTION_DAYS=90
 ENV
 mkdir -p backups

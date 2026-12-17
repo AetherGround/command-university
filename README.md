@@ -48,9 +48,28 @@ on the Mission database page to see parameters, limits and alarms.
 SatNOGS data is CC BY-SA 4.0: credit the SatNOGS network and the stations
 shown with each frame when you publish it.
 
+**From your SDR, live.** Run gr-satellites (or any decoder with a KISS TCP
+server) on this machine. For example, with your SDR program (GQRX, SDR++)
+streaming demodulated audio over UDP at 48 kHz:
+
+```sh
+gr_satellites YOUR_SATELLITE --udp --samp_rate 48000 --kiss_server 8100 --kiss_server_address 0.0.0.0
+```
+
+`--kiss_server_address 0.0.0.0` matters: by default gr-satellites only
+accepts connections from the same machine, and the app runs in a container.
+
+On the Ground links page, add a link with **Telemetry input: TCP, we connect
+to the source**, host `host.docker.internal`, port `8100`, framing **KISS**,
+and tick **AX.25** if your satellite sends AX.25. Frames appear as live
+telemetry as soon as they are decoded; if the decoder restarts, the app
+reconnects by itself. Tools that connect out instead can send KISS,
+sync-word (1ACFFC1D) frames or length-prefixed units to a TCP port from 5010
+to 5014 (**TCP, the source connects to us**).
+
 **From your own ground station.** Send each received Space Packet or
-transfer frame as a UDP datagram to the port of a ground link (Ground links
-page, ports 5005 to 5009 by default).
+transfer frame as a UDP datagram to the port of a ground link (ports 5005 to
+5009 by default), or stream them over TCP as above.
 
 ## Everyday
 
