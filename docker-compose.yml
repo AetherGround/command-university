@@ -14,7 +14,7 @@ x-logging: &logging
         max-file: "5"
 
 x-images:
-    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.2.0}
+    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.3.0}
 
 services:
     db:
@@ -93,7 +93,7 @@ services:
         logging: *logging
 
     frontend:
-        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.2.0}
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.3.0}
         ports:
             - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
         depends_on:

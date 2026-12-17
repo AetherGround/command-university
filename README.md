@@ -9,7 +9,8 @@ missions, under the PolyForm Noncommercial License 1.0.0 (see LICENSE.txt).
 
 New here? **[Zero to live telemetry in 5 minutes](QUICKSTART.md)**, or watch
 the [demo video](https://github.com/AetherGround/command-university/releases/download/v0.1.0/command-university-demo.mp4)
-(75 seconds).
+(75 seconds). The [full tour](https://github.com/AetherGround/command-university/releases/download/v0.3.0/aetherground-command-demo.mp4)
+(3 minutes) shows everything, including several stations per satellite.
 
 ## Run it
 
@@ -71,6 +72,11 @@ to 5014 (**TCP, the source connects to us**).
 transfer frame as a UDP datagram to the port of a ground link (ports 5005 to
 5009 by default), or stream them over TCP as above.
 
+**Several stations for one satellite.** Add a ground link per station (your
+SDR and a partner university's, say). All of them receive: a frame that two
+stations both pick up is stored once. Commands go through one of them, the
+active uplink; switch it on the Ground links page with **Use for commands**.
+
 ## Everyday
 
 | Task | Command |
@@ -93,7 +99,7 @@ on your network use it, put an HTTPS reverse proxy in front and set
 Everything a university mission control needs: telemetry, alarms and limits,
 commanding with PUS verification, passes, procedures, the archive and data
 export, SatNOGS, and the demo satellite. It is built for one team per
-install, and it talks to your own station or radio over UDP.
+install, and it talks to your own stations or radios over UDP or TCP.
 
 Not included (they are part of the commercial edition): several
 organisations on one install, provider support access, and station-network
