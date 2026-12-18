@@ -83,6 +83,11 @@ now, the next AOS and LOS, and the last pass predicted against what the
 station actually heard. Set the uplink to **Follow passes** and the station
 in contact takes over by itself; every switch is in the audit log.
 
+Book a pass on the Passes page with the station's name (or from the
+Predict panel) and the pass belongs to that station: its report counts only
+what that station received, and in **Follow passes** mode the station with
+the booked pass gets the uplink first.
+
 ## Everyday
 
 | Task | Command |
