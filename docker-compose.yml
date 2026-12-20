@@ -14,7 +14,7 @@ x-logging: &logging
         max-file: "5"
 
 x-images:
-    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.5.0}
+    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.6.0}
 
 services:
     db:
@@ -93,9 +93,41 @@ services:
         logging: *logging
 
     frontend:
-        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.5.0}
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.6.0}
         ports:
             - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+        depends_on:
+            - backend
+        restart: unless-stopped
+        mem_limit: 128m
+        logging: *logging
+
+    # Optional: the station agent points your antenna and Doppler-tunes your
+    # receiver for each booked pass, through Hamlib's rotctld and rigctld.
+    # It never switches a transmitter on. Start it with
+    #   docker compose --profile antenna up -d
+    # after filling in the AGENT_ settings in .env (README, "Point your antenna").
+    station-agent:
+        image: *backend-image
+        command: ["./station_agent"]
+        profiles: ["antenna"]
+        environment:
+            AGENT_BACKEND_URL: http://backend:8080
+            AGENT_API_KEY: ${AGENT_API_KEY:-}
+            AGENT_STATION_ID: ${AGENT_STATION_ID:-}
+            # host:port of rotctld and rigctld; empty: no rotator / no radio.
+            AGENT_ROTCTLD: ${AGENT_ROTCTLD-host.docker.internal:4533}
+            AGENT_RIGCTLD: ${AGENT_RIGCTLD-host.docker.internal:4532}
+            # Your rotator's range as rotctld takes it (e.g. 0 and 450 with
+            # overlap); AGENT_EL_MAX=180 for a rotator that tips over the top.
+            AGENT_AZ_MIN: ${AGENT_AZ_MIN:-0}
+            AGENT_AZ_MAX: ${AGENT_AZ_MAX:-360}
+            AGENT_EL_MAX: ${AGENT_EL_MAX:-90}
+            AGENT_PARK_AZ: ${AGENT_PARK_AZ:-0}
+            AGENT_PARK_EL: ${AGENT_PARK_EL:-90}
+            RUST_LOG: ${RUST_LOG:-info}
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         depends_on:
             - backend
         restart: unless-stopped

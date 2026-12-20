@@ -88,6 +88,48 @@ Predict panel) and the pass belongs to that station: its report counts only
 what that station received, and in **Follow passes** mode the station with
 the booked pass gets the uplink first.
 
+## Point your antenna
+
+The station agent points your rotator and Doppler-tunes your receiver for
+each pass you book, through [Hamlib](https://hamlib.github.io/). It never
+switches a transmitter on: the uplink frequency is worked out and shown, not
+set.
+
+1. **On the computer wired to the rotator and radio**, install Hamlib (on
+   Debian or Ubuntu: `sudo apt install libhamlib-utils`) and start its two
+   network daemons. Find your models with `rotctl -l` and `rigctl -l`:
+
+   ```sh
+   rotctld -m ROTATOR_MODEL -r /dev/ttyUSB0 -t 4533
+   rigctld -m RADIO_MODEL -r /dev/ttyUSB1 -t 4532
+   ```
+
+   No hardware yet? Model 1 of each is Hamlib's simulator: `rotctld -m 1`
+   and `rigctld -m 1`.
+2. **In the app:** add your station on the Passes page and book passes on it.
+   On Ground links, give your satellite's link that station and its carrier
+   frequencies (Carriers). On the API keys page, create a key with only the
+   **Station agent** scope.
+3. **In `.env`:** set `AGENT_API_KEY` to the key and `AGENT_STATION_ID` to the
+   station's ID (shown under its name in the Station agents card on Ground
+   links). Set `AGENT_AZ_MIN` and `AGENT_AZ_MAX` to your rotator's range as
+   rotctld takes it, for example `0` and `450` for a rotator with overlap,
+   and `AGENT_EL_MAX=180` if it can tip over the top. If the daemons run on
+   another computer, set `AGENT_ROTCTLD` and `AGENT_RIGCTLD` to its
+   `address:port`; leave one empty if you have no rotator or no radio.
+4. **Start it:** `docker compose --profile antenna up -d`.
+
+The Station agents card shows what the agent is doing, where the antenna
+points against where it should, the receive frequency, and whether the
+rotator and radio answer. Before a pass that crosses your rotator's end stop
+it picks how to follow it (using the overlap, or over the top) or warns that
+the antenna will swing round.
+
+To work on the antenna, press **Pause** on the card: within 5 seconds the
+agent stops the rotator and sends nothing more until you press **Resume**.
+Pauses are in the audit log. Your rotator controller's own limits and
+emergency stop stay in charge.
+
 ## Everyday
 
 | Task | Command |
@@ -109,7 +151,7 @@ on your network use it, put an HTTPS reverse proxy in front and set
 
 Everything a university mission control needs: telemetry, alarms and limits,
 commanding with PUS verification, passes, procedures, the archive and data
-export, SatNOGS, and the demo satellite. It is built for one team per
+export, SatNOGS, the demo satellite, and the station agent for your antenna. It is built for one team per
 install, and it talks to your own stations or radios over UDP or TCP.
 
 Not included (they are part of the commercial edition): several

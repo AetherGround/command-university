@@ -31,6 +31,13 @@ SATNOGS_DB_TOKEN=
 TM_UDP_PORTS=5005-5009
 TM_TCP_PORTS=5010-5014
 RETENTION_DAYS=90
+
+# Station agent (optional; README, "Point your antenna"): an API key with
+# the Station agent scope, and the ground station's id from the app.
+AGENT_API_KEY=
+AGENT_STATION_ID=
+AGENT_AZ_MIN=0
+AGENT_AZ_MAX=360
 ENV
 mkdir -p backups
 echo "Wrote .env. Next: docker compose up -d"

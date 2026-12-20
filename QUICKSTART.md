@@ -62,6 +62,9 @@ That's it: live telemetry, limits and commanding, on your own machine.
   "Get your satellite's data" in the README.
 - **Your own station or radio?** Send each received packet as a UDP datagram
   to a ground link port (5005 to 5009 by default).
+- **Your own antenna?** The station agent points it and tunes your receiver
+  for each booked pass, through Hamlib: see "Point your antenna" in the
+  README.
 - **Your packet definitions:** import your XTCE file on the Mission database
   page to get named parameters, limits and alarms.
 
