@@ -130,6 +130,43 @@ agent stops the rotator and sends nothing more until you press **Resume**.
 Pauses are in the audit log. Your rotator controller's own limits and
 emergency stop stay in charge.
 
+## Run Python procedures
+
+Procedures can be Python scripts: send commands, wait for telemetry, ask the
+operator, and follow the pass with `ground.wait_for_aos()` and friends. The
+editor's **Library** lists every call. Each run happens in its own container
+with no network, a read-only disk and 256 MB of memory, and every command
+still goes through the app's checks and approvals.
+
+1. **In `.env`:** set `PROCEDURE_RUNNER_URL=http://procedure-runner:8700`.
+   `PROCEDURE_RUNNER_SECRET` is already there if `init.sh` wrote your `.env`
+   (0.7.0 or later). Upgrading an older install? Add one:
+
+   ```sh
+   echo "PROCEDURE_RUNNER_SECRET=$(LC_ALL=C tr -dc A-Za-z0-9 </dev/urandom | head -c 40)" >> .env
+   ```
+
+2. **Start it:** `docker compose --profile procedures up -d` (add
+   `--profile antenna` too if you use the station agent).
+
+The runner starts the run containers through the Docker socket, which gives
+it control of Docker on this machine. It publishes no port; only the backend
+talks to it. Leave the profile off if you don't need scripts.
+
+How runs work:
+
+- **Versions.** Each save is a new draft. An Admin approves a version; with
+  two or more Admins, not the one who wrote it. Real runs use the latest
+  approved version.
+- **Dry run.** Any version can dry-run: each command is checked as if sent
+  but nothing goes to the satellite. The run report says which.
+- **Breakpoints, pause, step, abort** from the run view. Abort gives the
+  script 60 seconds to clean up.
+- **Start at AOS.** Pick a booked pass and the run starts at its AOS (or
+  up to an hour before).
+- **Libraries.** `use("name")` loads another script of the same satellite.
+- **Old step procedures** convert to a Python draft with **Convert to Python**.
+
 ## Everyday
 
 | Task | Command |
@@ -150,7 +187,7 @@ on your network use it, put an HTTPS reverse proxy in front and set
 ## What the university edition includes
 
 Everything a university mission control needs: telemetry, alarms and limits,
-commanding with PUS verification, passes, procedures, the archive and data
+commanding with PUS verification, passes, procedures (steps or Python scripts), the archive and data
 export, SatNOGS, the demo satellite, and the station agent for your antenna. It is built for one team per
 install, and it talks to your own stations or radios over UDP or TCP.
 

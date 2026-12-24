@@ -38,6 +38,12 @@ AGENT_API_KEY=
 AGENT_STATION_ID=
 AGENT_AZ_MIN=0
 AGENT_AZ_MAX=360
+
+# Python procedure scripts (optional; README, "Run Python procedures"): set
+# PROCEDURE_RUNNER_URL=http://procedure-runner:8700 and start the
+# "procedures" profile. Empty: scripts can be written but not run.
+PROCEDURE_RUNNER_URL=
+PROCEDURE_RUNNER_SECRET=$(rand 40)
 ENV
 mkdir -p backups
 echo "Wrote .env. Next: docker compose up -d"

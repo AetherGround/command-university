@@ -14,7 +14,7 @@ x-logging: &logging
         max-file: "5"
 
 x-images:
-    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.6.0}
+    backend: &backend-image ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-backend:${AETHER_VERSION:-0.7.0}
 
 services:
     db:
@@ -72,6 +72,10 @@ services:
             # Ground links may connect out to an SDR or modem on this
             # machine or your local network (TCP "we connect to the source").
             TM_STREAM_ALLOW_PRIVATE_HOSTS: "true"
+            # Python procedure scripts (README, "Run Python procedures"):
+            # off while PROCEDURE_RUNNER_URL is empty.
+            PROCEDURE_RUNNER_URL: ${PROCEDURE_RUNNER_URL:-}
+            PROCEDURE_RUNNER_SECRET: ${PROCEDURE_RUNNER_SECRET:-}
             RUST_LOG: ${RUST_LOG:-info}
         volumes:
             - ./backups:/backups:ro
@@ -93,7 +97,7 @@ services:
         logging: *logging
 
     frontend:
-        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.6.0}
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-frontend:${AETHER_VERSION:-0.7.0}
         ports:
             - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"
         depends_on:
@@ -133,6 +137,36 @@ services:
         restart: unless-stopped
         mem_limit: 128m
         logging: *logging
+
+    # Optional: runs Python procedure scripts. It starts one locked-down
+    # container per run (no network, read-only, 256 MB), so it needs the
+    # Docker socket; it publishes no port and only the backend talks to it.
+    # Start it with
+    #   docker compose --profile procedures up -d
+    # after setting PROCEDURE_RUNNER_URL in .env (README, "Run Python procedures").
+    procedure-runner:
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-procedure-runner:${AETHER_VERSION:-0.7.0}
+        profiles: ["procedures"]
+        environment:
+            RUNNER_SECRET: ${PROCEDURE_RUNNER_SECRET:-}
+            BACKEND_URL: http://backend:8080
+            SANDBOX_IMAGE: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-procedure-sandbox:${AETHER_VERSION:-0.7.0}
+            SANDBOX_RUNTIME: ${PROCEDURE_SANDBOX_RUNTIME:-}
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock
+        depends_on:
+            - backend
+            - procedure-sandbox
+        restart: unless-stopped
+        mem_limit: 128m
+        logging: *logging
+
+    # Pulls the image each run starts from, then exits.
+    procedure-sandbox:
+        image: ${AETHER_IMAGE_PREFIX:-ghcr.io/aetherground/command-university}-procedure-sandbox:${AETHER_VERSION:-0.7.0}
+        profiles: ["procedures"]
+        entrypoint: ["python", "-c", "pass"]
+        restart: "no"
 
     # Daily database backup into ./backups (keeps the last 7), using the
     # database image's own pg_dump.
