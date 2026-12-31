@@ -125,6 +125,13 @@ rotator and radio answer. Before a pass that crosses your rotator's end stop
 it picks how to follow it (using the overlap, or over the top) or warns that
 the antenna will swing round.
 
+The app keeps every agent report and raises a station alarm when the antenna
+is off track while tracking (2° warning, 5° critical by default; an Admin can
+change them on the card), when the rotator or radio stops answering, or when
+the agent goes quiet for 30 seconds (critical close to a booked pass). Station
+alarms are on the Alarms page next to your satellite's, where you can
+acknowledge or shelve them; critical ones also go to your alert channels.
+
 To work on the antenna, press **Pause** on the card: within 5 seconds the
 agent stops the rotator and sends nothing more until you press **Resume**.
 Pauses are in the audit log. Your rotator controller's own limits and
