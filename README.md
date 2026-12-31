@@ -162,6 +162,9 @@ talks to it. Leave the profile off if you don't need scripts.
 
 How runs work:
 
+- **Check on save.** Saving lists any command or parameter name that isn't
+  in your satellite's database, so a typo shows up before the first run.
+  You can still save, for names you'll add later.
 - **Versions.** Each save is a new draft. An Admin approves a version; with
   two or more Admins, not the one who wrote it. Real runs use the latest
   approved version.
@@ -172,6 +175,9 @@ How runs work:
 - **Start at AOS.** Pick a booked pass and the run starts at its AOS (or
   up to an hour before).
 - **Libraries.** `use("name")` loads another script of the same satellite.
+- **Switch stations.** `ground.set_uplink("station")` sends commands through
+  another station, as **Use for commands** on Ground links does. It needs a
+  run started by an Admin and the uplink set to Manual.
 - **Old step procedures** convert to a Python draft with **Convert to Python**.
 
 ## Everyday
