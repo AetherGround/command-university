@@ -5,11 +5,11 @@ passes and procedures in one web app that you run on your own machine.
 Free for any noncommercial use, such as teaching, research and student
 missions, under the PolyForm Noncommercial License 1.0.0 (see LICENSE.txt).
 
-![Load the demo satellite, watch live telemetry, send a command](docs/demo.gif)
+![Load the demo satellite, send a command, then write a Python procedure that the editor checks before saving](docs/demo.gif)
 
 New here? **[Zero to live telemetry in 5 minutes](QUICKSTART.md)**, or watch
-the [demo video](https://github.com/AetherGround/command-university/releases/download/v0.1.0/command-university-demo.mp4)
-(75 seconds). The [full tour](https://github.com/AetherGround/command-university/releases/download/v0.3.0/aetherground-command-demo.mp4)
+the [demo video](https://github.com/AetherGround/command-university/releases/download/v0.8.1/command-university-demo.mp4)
+(2 minutes, including the station agent, station alarms and Python procedures). The [full tour](https://github.com/AetherGround/command-university/releases/download/v0.3.0/aetherground-command-demo.mp4)
 (3 minutes) shows everything, including several stations per satellite.
 
 ## Run it
